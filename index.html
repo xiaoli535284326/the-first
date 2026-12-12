@@ -1,20 +1,20 @@
-
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<标题>单词默写</标题>
-<样式>
+<title>单词默写</title>
+<style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#f5f5f5;padding:2rem;font-family:system-ui,sans-serif}
-
-
-.中文{font-size:24px;margin-bottom:1rem;font-weight:500}
-输入{宽度:100%;内边距:11px;字体大小:18px;边框:1px 实线 #ccc;圆角:6px}
-
-
-.正确{颜色:绿色}
-.错误{颜色:红色}
-.信息{margin-top:10px;颜色:#666}
+.box{max-width:520px;margin:0 auto;background:white;padding:2rem;border-radius:12px;box-shadow:0 2px 8px #0002}
+h2{margin-bottom:1rem}
+.chinese{font-size:22px;line-height:1.6;margin-bottom:1rem;font-weight:500}
+input{width:100%;padding:11px;font-size:18px;border:1px solid #ccc;border-radius:6px}
+button{margin-top:12px;padding:10px 20px;background:#2563eb;color:white;border:none;border-radius:6px;cursor:pointer;font-size:16px}
+#msg{margin-top:1rem;font-size:20px;font-weight:bold}
+.correct{color:green}
+.wrong{color:red}
+.info{margin-top:10px;color:#666}
 </style>
 </head>
 <body>
@@ -22,18 +22,17 @@ body{background:#f5f5f5;padding:2rem;font-family:system-ui,sans-serif}
   <h2>单词默写</h2>
   <div class="chinese" id="zh"></div>
   <input id="ans" placeholder="输入英文单词">
-  <按钮 onclick="检查()">提交</按钮>
+  <button onclick="check()">提交</button>
   <div id="msg"></div>
   <div class="info" id="stat"></div>
 </div>
 
-<脚本>
-// 在这里添加你的单词：中文:英文
+<script>
 const wordList = [
-  {zh:"干扰记忆方法：inter词根进入 rupt词根破",en:"interrupt"},
-  {zh:"香蕉",en:"banana"},
-  {zh:"猫",en:"cat"},
-  {zh:"狗",en:"dog"}
+  { zh:"干扰记忆方法：inter词根进入 rupt词根破", en:"interrupt" },
+  { zh:"香蕉", en:"banana" },
+  { zh:"猫", en:"cat" },
+  { zh:"狗", en:"dog" }
 ];
 let idx = 0;
 let right = 0, wrong = 0;
@@ -76,7 +75,6 @@ function updateStat(){
   document.getElementById("stat").innerText = `对：${right}  错：${wrong}  第 ${idx+1}/${wordList.length}`;
 }
 
-// 回车提交
 document.getElementById("ans").onkeydown = e=>{
   if(e.key === "Enter") check();
 };
