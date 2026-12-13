@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>适合初中词根串记 · 单词卡片</title>
+<title>初中单词词根串记 · 单词卡片</title>
 <style>
 :root{
   --bg:#f4f6fb; --card:#fff; --ink:#1a2233; --sub:#6b7488; --line:#e6eaf2;
@@ -43,6 +43,16 @@ body{
 .pos{display:inline-block;margin-top:10px;padding:4px 12px;border-radius:99px;background:var(--brand-soft);color:var(--brand);font-size:13px}
 .zh{font-size:18px;margin-top:12px;text-align:center;font-weight:500}
 
+/* 发音按钮 */
+.sound-btn{
+  border:none;background:var(--brand-soft);color:var(--brand);
+  width:34px;height:34px;border-radius:999px;cursor:pointer;font-size:16px;
+  display:inline-flex;align-items:center;justify-content:center;flex:none;
+}
+.sound-btn:active{opacity:.8}
+.word-head .sound-btn{margin:10px 0 0}
+.sound-btn.wide{width:auto;padding:8px 14px;border-radius:10px;font-size:14px;font-weight:600}
+
 /* 独立信息块 */
 .block{border-radius:14px;padding:14px 16px;margin-top:12px}
 .block .label{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:6px;margin-bottom:8px}
@@ -58,7 +68,7 @@ body{
 
 /* 派生词小卡片 */
 .derive{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;background:#fff}
-.derive-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px}
+.derive-head{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .derive-w{font-weight:700;font-size:17px}
 .derive-ph{font-size:13px;color:var(--sub)}
 .derive-pos{font-size:12px;color:var(--brand);background:var(--brand-soft);padding:2px 8px;border-radius:6px}
@@ -66,7 +76,7 @@ body{
 .derive-ex{font-size:14px}
 .derive-ex .cn{color:var(--sub)}
 .derive-gram{font-size:12.5px;color:#8a93a8;margin-top:4px}
-.derive-actions{margin-top:10px}
+.derive-actions{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
 .practice-link{border:none;background:var(--root-soft);color:var(--root);font-size:13px;font-weight:600;padding:7px 14px;border-radius:9px;cursor:pointer}
 .practice-link:active{opacity:.85}
 
@@ -130,6 +140,7 @@ body{
       <div class="word-head">
         <div class="word" id="wordEn"></div>
         <div class="phonetic" id="wordPhon"></div>
+        <button class="sound-btn" id="mainSoundBtn" aria-label="播放发音">🔊</button>
         <div class="pos" id="wordPos"></div>
       </div>
       <div class="zh" id="wordZh"></div>
@@ -143,6 +154,7 @@ body{
       <span class="quiz-tag" id="quizTag"></span>
       <div class="quiz-hint" id="quizZh"></div>
       <div class="quiz-mem" id="quizMem"></div>
+      <button class="sound-btn wide" id="quizSoundBtn">🔊 听发音</button>
       <input class="answer" id="answerInput" placeholder="输入英文单词" autocomplete="off" autocapitalize="off" spellcheck="false">
       <div class="msg" id="msgBox"></div>
     </div>
@@ -332,6 +344,20 @@ wordList.forEach((main, gi) => {
   });
 });
 
+/* ============ 发音 ============ */
+function speakWord(text){
+  if(!text || !window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const ut = new SpeechSynthesisUtterance(text);
+  ut.lang = "en-US";
+  ut.rate = 0.85;
+  speechSynthesis.speak(ut);
+}
+document.addEventListener("click", e => {
+  const btn = e.target.closest(".sound-btn");
+  if(btn && btn.dataset.say) speakWord(btn.dataset.say);
+});
+
 /* ============ 状态 ============ */
 let idx = 0;
 let right = 0, wrong = 0;
@@ -344,6 +370,7 @@ let checkedThis = false;
 const $ = id => document.getElementById(id);
 const learnView = $("learnView"), quizView = $("quizView");
 const wordEn = $("wordEn"), wordPhon = $("wordPhon"), wordPos = $("wordPos"), wordZh = $("wordZh");
+const mainSoundBtn = $("mainSoundBtn"), quizSoundBtn = $("quizSoundBtn");
 const memoBox = $("memoBox"), revealBtn = $("revealBtn");
 const quizTag = $("quizTag"), quizZh = $("quizZh"), quizMem = $("quizMem"), answerInput = $("answerInput"), msgBox = $("msgBox");
 const mainBtn = $("mainBtn"), prevBtn = $("prevBtn"), skipBtn = $("skipBtn");
@@ -373,6 +400,7 @@ function render(){
     wordPhon.textContent = main.phonetic;
     wordPos.textContent = main.pos;
     wordZh.textContent = main.zh;
+    mainSoundBtn.dataset.say = main.en;
 
     memoBox.innerHTML = `
       <div class="block b-origin">
@@ -390,6 +418,7 @@ function render(){
             <span class="derive-w">${g.w}</span>
             <span class="derive-ph">${g.ph}</span>
             <span class="derive-pos">${g.pos}</span>
+            <button class="sound-btn" data-say="${g.w}">🔊</button>
           </div>
           <div class="derive-mem">${g.mem}</div>
           <div class="derive-ex">${g.ex} <span class="cn">${g.cn}</span></div>
@@ -410,6 +439,7 @@ function render(){
     quizTag.textContent = w.kind === "main" ? `主词 · ${w.mainWord}` : `派生词 · 词根 ${w.mainWord}`;
     quizZh.textContent = w.zh;
     quizMem.textContent = w.mem === w.zh ? "" : w.mem;
+    quizSoundBtn.dataset.say = w.en;
   }
 
   $("countLabel").textContent = `${idx+1} / ${filtered.length}`;
