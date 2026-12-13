@@ -2,233 +2,514 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>词根词缀单词记忆</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>适合初中词根串记 · 单词卡片</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:#f5f5f5;padding:1.5rem;font-family:system-ui,sans-serif}
-.box{max-width:560px;margin:0 auto;background:#fff;padding:2rem;border-radius:14px;box-shadow:0 2px 10px #00000015}
-h2{text-align:center;margin-bottom:1.2rem}
-.mode-bar{display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap}
-.mode-btn{flex:1;padding:8px;border:none;border-radius:8px;background:#e5e7eb;cursor:pointer}
-.mode-btn.active{background:#2563eb;color:#fff}
-.en-word{font-size:32px;font-weight:bold;color:#111;margin-bottom:6px}
-.phonetic{font-size:18px;color:#555;margin-bottom:1rem}
-.hint-area{background:#f0f7ff;padding:1rem;border-radius:10px;margin:1rem 0;line-height:1.7}
-.memo-text{color:#226699;margin-top:8px}
-input{width:100%;padding:12px;font-size:18px;border:1px solid #ccc;border-radius:8px;margin:0.5rem 0}
-.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-button{flex:1;padding:10px;border:none;border-radius:8px;cursor:pointer;font-size:15px}
-.btn-blue{background:#2563eb;color:white}
-.btn-green{background:#10b981;color:white}
-.btn-gray{background:#9ca3af;color:white}
-#msg{margin-top:1rem;font-size:20px;font-weight:bold}
-.correct{color:green}
-.wrong{color:red}
-.stat{margin-top:1rem;color:#666}
+:root{
+  --bg:#f4f6fb; --card:#fff; --ink:#1a2233; --sub:#6b7488; --line:#e6eaf2;
+  --brand:#3563e9; --brand-soft:#eef3ff;
+  --root:#7a4fd6; --root-soft:#f2ecff;
+  --ok:#16a34a; --ok-soft:#ecfdf3;
+  --bad:#dc2626; --bad-soft:#fef2f2;
+  --shadow:0 6px 24px rgba(28,43,84,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  padding:16px 14px 96px; line-height:1.6;
+}
+.wrap{max-width:560px;margin:0}
+
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.top h1{font-size:18px;font-weight:700;letter-spacing:.5px}
+.top .count{font-size:13px;color:var(--sub)}
+
+.tabs{display:flex;background:#e9edf6;border-radius:12px;padding:4px;margin-bottom:10px}
+.tabs button{flex:1;border:none;background:transparent;padding:9px 0;border-radius:9px;font-size:14px;color:var(--sub);cursor:pointer;font-weight:500}
+.tabs button.active{background:#fff;color:var(--brand);box-shadow:0 2px 6px rgba(28,43,84,.1)}
+.range{display:flex;gap:8px;margin-bottom:14px}
+.range button{flex:1;padding:8px 0;border:1px solid var(--line);background:#fff;border-radius:10px;font-size:13px;color:var(--sub);cursor:pointer}
+.range button.active{border-color:var(--brand);color:var(--brand);background:var(--brand-soft)}
+
+.progress{height:6px;background:#e9edf6;border-radius:99px;overflow:hidden;margin-bottom:14px}
+.progress i{display:block;height:100%;background:var(--brand);border-radius:99px;width:0;transition:width .3s}
+
+.card{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:22px 20px}
+.word-head{text-align:center;margin-bottom:6px}
+.word{font-size:34px;font-weight:800;letter-spacing:.5px}
+.phonetic{font-size:16px;color:var(--sub);margin-top:4px}
+.pos{display:inline-block;margin-top:10px;padding:4px 12px;border-radius:99px;background:var(--brand-soft);color:var(--brand);font-size:13px}
+.zh{font-size:18px;margin-top:12px;text-align:center;font-weight:500}
+
+/* 独立信息块 */
+.block{border-radius:14px;padding:14px 16px;margin-top:12px}
+.block .label{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:6px;margin-bottom:8px}
+.block p{font-size:14px}
+.b-origin{background:var(--root-soft)}
+.b-origin .label{color:var(--root);background:#fff}
+.b-evol{background:#f8f9fc;border:1px solid var(--line)}
+.b-evol .label{color:var(--sub);background:#fff}
+.b-chain{background:var(--brand-soft);border-left:3px solid var(--brand);border-radius:0 12px 12px 0}
+.b-chain p{color:var(--brand)}
+
+.group-title{font-size:13px;font-weight:700;color:var(--sub);margin:18px 0 10px;letter-spacing:.5px}
+
+/* 派生词小卡片 */
+.derive{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;background:#fff}
+.derive-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px}
+.derive-w{font-weight:700;font-size:17px}
+.derive-ph{font-size:13px;color:var(--sub)}
+.derive-pos{font-size:12px;color:var(--brand);background:var(--brand-soft);padding:2px 8px;border-radius:6px}
+.derive-mem{font-size:13.5px;color:var(--sub);margin:6px 0}
+.derive-ex{font-size:14px}
+.derive-ex .cn{color:var(--sub)}
+.derive-gram{font-size:12.5px;color:#8a93a8;margin-top:4px}
+.derive-actions{margin-top:10px}
+.practice-link{border:none;background:var(--root-soft);color:var(--root);font-size:13px;font-weight:600;padding:7px 14px;border-radius:9px;cursor:pointer}
+.practice-link:active{opacity:.85}
+
+.reveal{display:block;width:100%;margin:16px auto 0;padding:12px;border:none;border-radius:12px;background:var(--root-soft);color:var(--root);font-size:15px;font-weight:600;cursor:pointer}
+.memo{display:none}
+.memo.open{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* 默写 */
+.quiz{display:none}
+.quiz.active{display:block}
+.quiz-tag{display:inline-block;padding:4px 12px;border-radius:99px;background:var(--brand-soft);color:var(--brand);font-size:12px;margin-bottom:10px}
+.quiz-hint{font-size:17px;font-weight:500;margin-bottom:6px}
+.quiz-mem{font-size:13.5px;color:var(--sub);margin-bottom:12px}
+.answer{width:100%;margin-top:14px;padding:14px 16px;font-size:19px;border:1.5px solid var(--line);border-radius:12px;outline:none;background:#fafbff}
+.answer:focus{border-color:var(--brand);background:#fff}
+.msg{margin-top:12px;font-size:17px;font-weight:700;text-align:center;min-height:24px}
+.msg.ok{color:var(--ok)}
+.msg.bad{color:var(--bad)}
+
+.actions{display:flex;gap:10px;margin-top:18px}
+.actions button{flex:1;padding:12px 0;border:none;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer}
+.btn-primary{background:var(--brand);color:#fff}
+.btn-ghost{background:#eef1f8;color:var(--ink)}
+.btn-warn{background:var(--bad-soft);color:var(--bad)}
+
+.stats{display:flex;justify-content:space-between;margin-top:16px;font-size:13px;color:var(--sub)}
+.stats b{color:var(--ink)}
+
+.done{display:none;text-align:center;padding:30px 10px}
+.done .emoji{font-size:44px}
+.done h3{margin:12px 0 6px;font-size:20px}
+.done p{color:var(--sub);font-size:14px}
+.done button{margin-top:18px;padding:12px 26px;border:none;border-radius:12px;background:var(--brand);color:#fff;font-size:15px;font-weight:600;cursor:pointer}
 </style>
 </head>
 <body>
-<div class="box">
-  <h2>词根词缀记忆</h2>
-  <div class="mode-bar">
-    <button class="mode-btn active" id="learnMode">学习模式</button>
-    <button class="mode-btn" id="writeMode">默写模式</button>
+<div class="wrap">
+
+  <div class="top">
+    <h1>📖 词根串记卡片</h1>
+    <span class="count" id="countLabel"></span>
   </div>
 
-  <div id="learnView">
-    <div class="en-word" id="enShow"></div>
-    <div class="phonetic" id="phonShow"></div>
-    <div id="hintWrap">
-      <button class="btn-blue" id="showHintBtn">显示记忆提示</button>
-      <div class="hint-area" id="hintBox" style="display:none"></div>
+  <div class="tabs">
+    <button id="tabLearn" class="active">学习模式</button>
+    <button id="tabQuiz">默写模式</button>
+  </div>
+
+  <div class="range" id="rangeBar" style="display:none">
+    <button data-range="all" class="active">全部</button>
+    <button data-range="main">只主词</button>
+    <button data-range="derive">只派生词</button>
+  </div>
+
+  <div class="progress"><i id="progBar"></i></div>
+
+  <div class="card">
+    <!-- 学习视图 -->
+    <div id="learnView">
+      <div class="word-head">
+        <div class="word" id="wordEn"></div>
+        <div class="phonetic" id="wordPhon"></div>
+        <div class="pos" id="wordPos"></div>
+      </div>
+      <div class="zh" id="wordZh"></div>
+
+      <button class="reveal" id="revealBtn">展开词根助记</button>
+      <div class="memo" id="memoBox"></div>
+    </div>
+
+    <!-- 默写视图 -->
+    <div class="quiz" id="quizView">
+      <span class="quiz-tag" id="quizTag"></span>
+      <div class="quiz-hint" id="quizZh"></div>
+      <div class="quiz-mem" id="quizMem"></div>
+      <input class="answer" id="answerInput" placeholder="输入英文单词" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <div class="msg" id="msgBox"></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn-ghost" id="prevBtn">上一题</button>
+      <button class="btn-primary" id="mainBtn">提交</button>
+      <button class="btn-warn" id="skipBtn">跳过</button>
+    </div>
+
+    <div class="stats">
+      <span>✅ 对 <b id="statRight">0</b></span>
+      <span>❌ 错 <b id="statWrong">0</b></span>
+      <span>📕 错题 <b id="statErr">0</b></span>
     </div>
   </div>
 
-  <div id="writeView" style="display:none">
-    <div class="hint-area" id="zhPrompt"></div>
-    <input id="ans" placeholder="输入英文单词">
+  <div class="done" id="doneView">
+    <div class="emoji">🎉</div>
+    <h3>本组练习完成！</h3>
+    <p id="doneStat"></p>
+    <button id="restartBtn">再来一遍</button>
   </div>
 
-  <div class="btn-row">
-    <button class="btn-blue" id="submitBtn">提交</button>
-    <button class="btn-gray" id="skipBtn">跳过</button>
-    <button class="btn-green" id="knowBtn">已记住</button>
-  </div>
-  <div id="msg"></div>
-  <div class="stat" id="stat"></div>
 </div>
 
 <script>
+/* ============ 词库 ============ */
 const wordList = [
   {
-    en:"ability",
-    phonetic:"/əˈbɪləti/",
-    zh:"n. 能力",
-    memo:"【词根源头】able（adj. 能够的）\n【演变】able 末尾 le 拼写换位，元音 e 弱降为 i，变为 abli；再加名词后缀 -ity（性质、状态），指“能够做事的属性”→能力。\n【同组串记】\nable /ˈeɪbl/ adj. 能够的｜例句：She is able to swim. 她会游泳。语法：be able to do 固定搭配，to swim 不定式补足。\ndisable /dɪsˈeɪbl/ v. 使失去能力｜dis-反向前缀，使不能；例句：The accident disabled him. 事故令他丧失行动能力。\ndisability /ˌdɪsəˈbɪləti/ n. 缺陷，残疾｜dis- + 名词后缀；例句：His disability does not stop him from learning. 固定搭配 stop sb. from doing。\nability /əˈbɪləti/ n. 能力｜able 变形 + -ity；例句：He has the ability to keep calm. to keep calm 不定式后置定语修饰 ability。"
+    en:"ability", phonetic:"/əˈbɪləti/", pos:"n.", zh:"能力",
+    origin:"able（adj. 能够的）",
+    evolution:"able 末尾 le 拼写换位，元音 e 弱降为 i，变为 abli；再加名词后缀 -ity（性质、状态），指“能够做事的属性”→ 能力。",
+    group:[
+      {w:"able", ph:"/ˈeɪbl/", pos:"adj.", mem:"基础词，有能力、可以做到", ex:"She is able to swim.", cn:"她会游泳。", gram:"be able to do 固定搭配，to swim 不定式作补足成分。"},
+      {w:"disable", ph:"/dɪsˈeɪbl/", pos:"v.", mem:"dis- 反向前缀，使不能够 → 失去能力", ex:"The accident disabled him.", cn:"这场事故让他丧失了行动能力。", gram:"主谓宾简单句，disabled 为过去式，宾语 him。"},
+      {w:"disability", ph:"/ˌdɪsəˈbɪləti/", pos:"n.", mem:"dis- 反向 + 名词后缀，指无能、缺陷这一状态", ex:"His disability does not stop him from learning.", cn:"他的缺陷并没有阻碍他学习。", gram:"固定搭配 stop sb. from doing sth. 阻止某人做某事。"},
+      {w:"ability", ph:"/əˈbɪləti/", pos:"n.", mem:"able 换位降级为 abli + -ity 名词后缀 → 能力", ex:"He has the ability to keep calm.", cn:"他有保持冷静的能力。", gram:"to keep calm 不定式作后置定语修饰 ability；the ability to do sth. 结构。"}
+    ],
+    chain:"able 是“能够”，加 -ity 变能力 ability，加 dis- 反过来就是残疾 disability。"
   },
   {
-    en:"above",
-    phonetic:"/əˈbʌv/",
-    zh:"prep./adv./adj. 在……上方；上面的；上述的",
-    memo:"【词根源头】古英语原生词，和 over 同源，含义：超过、在上方。\n【演变】无复杂后缀变形；区分：不特指垂直正上方（垂直正上方用 over），泛指位置、级别高于，也指前文提到。\n【同组串记】\nabove /əˈbʌv/ prep./adv./adj. 在上方｜例句：The plane flies above the clouds. above 介词，引导地点状语。\nover /ˈəʊvə(r)/ prep./adv. 在正上方；越过｜侧重垂直上方、跨过；例句：A bridge goes over the river.\noverhead /ˌəʊvəˈhed/ adv./adj. 在头顶上｜over + head；例句：Birds are flying overhead. overhead 副词作地点状语。"
+    en:"above", phonetic:"/əˈbʌv/", pos:"prep./adv./adj.", zh:"在……上方；上面的；上述的",
+    origin:"古英语原生词，和 over 同源，表“超过、在上方”。",
+    evolution:"无复杂后缀变形；区分重点：above 不强调垂直正上方（垂直正上方用 over），泛指位置高于、级别高于，也指前文所说。",
+    group:[
+      {w:"above", ph:"/əˈbʌv/", pos:"prep./adv./adj.", mem:"基础词，位置高于、超出、上文提及", ex:"The plane flies above the clouds.", cn:"飞机在云层上方飞行。", gram:"above 介词，above the clouds 介词短语作地点状语。"},
+      {w:"over", ph:"/ˈəʊvə(r)/", pos:"prep./adv.", mem:"同源对照词，侧重垂直正上方、跨过覆盖", ex:"A bridge goes over the river.", cn:"一座桥横跨河面。", gram:"over 介词，强调从上方跨过。"},
+      {w:"overhead", ph:"/ˌəʊvəˈhed/", pos:"adv./adj.", mem:"over（上方）+ head（头）→ 在头的上方", ex:"Birds are flying overhead.", cn:"鸟儿在头顶飞过。", gram:"overhead 副词作地点状语，现在进行时 are flying。"}
+    ],
+    chain:"above 泛指上方，over 强调正上方跨过，overhead 就是头顶上方。"
   },
   {
-    en:"board",
-    phonetic:"/bɔːd/",
-    zh:"n./v. 木板；董事会；甲板；上船/登机；寄宿",
-    memo:"【词根源头】古英语基础词，本义：一块薄平板。\n【演变】原生名词，依靠词义引申：平板→木板；船上平板→甲板；议事平板→董事会；踏上平板→登载体。无音变后缀。\n【同组串记】\nboard /bɔːd/ n./v. 木板、登机｜例句：We will board the train soon. will board 一般将来时。\naboard /əˈbɔːd/ adv./prep. 在交通工具上｜a-加强 + board；例句：All passengers are aboard. aboard 副词作表语。\nblackboard /ˈblækbɔːd/ n. 黑板｜black + board；例句：Write your name on the blackboard. 祈使句。\ncupboard /ˈkʌbəd/ n. 橱柜｜cup + board，放杯盘的板架；例句：Put the bowl into the cupboard. 祈使句。"
+    en:"board", phonetic:"/bɔːd/", pos:"n./v.", zh:"木板；董事会；甲板；上船/登机；寄宿",
+    origin:"古英语基础词，本义是“一块薄平板”。",
+    evolution:"原生名词，依靠词义引申：平板→木板；船上平板→甲板；议事平板→董事会；踏上平板→登载体。无后缀音变。",
+    group:[
+      {w:"board", ph:"/bɔːd/", pos:"n./v.", mem:"本义平板，按场景引申；动词即踏上这块板", ex:"We will board the train soon.", cn:"我们很快就要登上火车。", gram:"will board 一般将来时，soon 时间副词作状语。"},
+      {w:"aboard", ph:"/əˈbɔːd/", pos:"adv./prep.", mem:"a- 加强 + board（板、载体）→ 到板上面 → 登上交通工具", ex:"All passengers are aboard.", cn:"所有乘客都已上车。", gram:"aboard 副词作表语。"},
+      {w:"blackboard", ph:"/ˈblækbɔːd/", pos:"n.", mem:"black（黑色）+ board（板）→ 黑板", ex:"Write your name on the blackboard.", cn:"把你的名字写在黑板上。", gram:"祈使句，省略主语 you；on the blackboard 地点状语。"},
+      {w:"cupboard", ph:"/ˈkʌbəd/", pos:"n.", mem:"cup（杯子）+ board（板）→ 放杯盘的板架 → 橱柜", ex:"Put the bowl into the cupboard.", cn:"把碗放进橱柜里。", gram:"祈使句；into the cupboard 地点状语。"}
+    ],
+    chain:"board 是一块板：上船登机是 board，在车上是 aboard，黑板、橱柜都由 board 拼成。"
   },
   {
-    en:"accept",
-    phonetic:"/əkˈsept/",
-    zh:"v. 接受；认可",
-    memo:"【词根源头】cept 词根：拿、抓、取；源自拉丁语 capere 抓取；同源变体 cap、capt、ceive、cip。\n【演变】词根常放词中/词尾，前缀改变动作方向：向内拿、向外拿、一同拿、中途拿。\n【同组串记】\naccept /əkˈsept/ v. 接受｜ac-朝向 + cept 拿 → 拿到自己这边；例句：She accepted the invitation happily.\nexcept /ɪkˈsept/ prep./conj./v. 除…之外｜ex-向外 + cept；例句：Everyone was there except Tom.\nconcept /ˈkɒnsept/ n. 概念｜con-一起 + cept，把特征收拢到脑中；例句：This concept is hard to explain.\nintercept /ˌɪntəˈsept/ v. 拦截｜inter-中间 + cept，半路截住；例句：The guard intercepted the ball.\nreception /rɪˈsepʃn/ n. 接待｜re-回 + cept + -ion；例句：The hotel reception is on the first floor.\nreceive /rɪˈsiːv/ v. 收到｜re-回 + ceive（cept 变体）；例句：I received your letter yesterday.\n一句话串记：前缀定方向，cept 永远是拿。"
+    en:"accept", phonetic:"/əkˈsept/", pos:"v.", zh:"接受；认可",
+    origin:"cept 词根：拿、抓、取；源自拉丁语 capere“抓取”，过去分词词干 captus 演变而来；同源变体 cap、capt、ceive、cip。",
+    evolution:"词根常放词中或词尾，前缀改变动作方向：往里拿→接受，往外拿→除外，一起拿→概念，中间插进去拿→拦截。",
+    group:[
+      {w:"accept", ph:"/əkˈsept/", pos:"v.", mem:"ac-（朝向）+ cept（拿）→ 朝自己这边拿过来 → 接受", ex:"She accepted the invitation happily.", cn:"她高兴地接受了邀请。", gram:"accepted 一般过去式；happily 方式状语。"},
+      {w:"except", ph:"/ɪkˈsept/", pos:"prep./conj./v.", mem:"ex-（向外）+ cept（拿）→ 拿出去 → 除开、不包括", ex:"Everyone was there except Tom.", cn:"除了汤姆，大家都在那儿。", gram:"except Tom 介词短语作状语，表排除。"},
+      {w:"concept", ph:"/ˈkɒnsept/", pos:"n.", mem:"con-（一起）+ cept（拿）→ 把特征一起拿到脑子里 → 概念", ex:"This concept is hard to explain.", cn:"这个概念很难解释。", gram:"to explain 不定式作状语，说明难在哪方面。"},
+      {w:"intercept", ph:"/ˌɪntəˈsept/", pos:"v.", mem:"inter-（在……之间）+ cept（拿）→ 半路拿住 → 拦截", ex:"The guard intercepted the ball.", cn:"后卫把球断了下来。", gram:"主谓宾简单句，intercepted 过去式。"},
+      {w:"reception", ph:"/rɪˈsepʃn/", pos:"n.", mem:"re-（回）+ cept（拿）+ -ion（名词后缀）→ 把人接回来 → 接待", ex:"The hotel reception is on the first floor.", cn:"酒店前台在一楼。", gram:"on the first floor 介词短语作表语。"},
+      {w:"receive", ph:"/rɪˈsiːv/", pos:"v.", mem:"re-（回）+ ceive（拿，cept 变体）→ 拿回来 → 收到", ex:"I received your letter yesterday.", cn:"我昨天收到了你的信。", gram:"received 过去式；yesterday 时间状语。"}
+    ],
+    chain:"前缀决定方向，cept 永远是“拿”：往里拿是接受，往外拿是除外，一起拿是概念，中间拿是拦截。"
   },
   {
-    en:"accident",
-    phonetic:"/ˈæksɪdənt/",
-    zh:"n. 事故；意外；偶然的事",
-    memo:"【词根源头】cid / cas：落、降临，拉丁语 cadere 落下。\n【演变】ac-朝向 + cid 落 + -ent 名词后缀 → 落到人身上发生的事 → 意外、事故。\n【同组串记】\naccident /ˈæksɪdənt/ n. 意外｜例句：The accident happened at midnight.\nby accident 短语：偶然地｜例句：I found the old photo by accident.\naccidental /ˌæksɪˈdentl/ adj. 偶然的｜accident + -al；例句：It was an accidental meeting.\nincident /ˈɪnsɪdənt/ n. 事件｜in-在…上 + cid + -ent，落在某处发生的事；例句：The police are looking into the incident.\ncoincidence /kəʊˈɪnsɪdəns/ n. 巧合｜co-共同 + in + cid + -ence，多件事一同降临；例句：What a coincidence to meet you here!\noccasion /əˈkeɪʒn/ n. 场合，时机｜oc-朝向 + cas 落 + -ion，落到眼前的机会；例句：We wear formal clothes on such occasions.\n一句话串记：cid/cas 都是落。"
+    en:"accident", phonetic:"/ˈæksɪdənt/", pos:"n.", zh:"事故；意外；偶然的事",
+    origin:"cid / cas（=落、降临，源自拉丁语 cadere“落下”）。",
+    evolution:"ac-（朝向）+ cid（落）+ -ent（名词后缀）→ 落到某人身上发生的事 → 意外 → 引申为事故。同根源词都和“落下、降临”相关。",
+    group:[
+      {w:"accident", ph:"/ˈæksɪdənt/", pos:"n.", mem:"ac- 朝向 + cid 落 + -ent → 落在身上的事 → 意外、事故", ex:"The accident happened at midnight.", cn:"事故发生在半夜。", gram:"happened 不及物动词过去式；at midnight 时间状语。"},
+      {w:"by accident", ph:"/baɪ ˈæksɪdənt/", pos:"短语", mem:"由“意外”固定成短语，不是有意为之", ex:"I found the old photo by accident.", cn:"我偶然找到了这张老照片。", gram:"by accident 介词短语作方式状语。"},
+      {w:"accidental", ph:"/ˌæksɪˈdentl/", pos:"adj.", mem:"accident + 形容词后缀 -al → 意外造成的 → 偶然的", ex:"It was an accidental meeting.", cn:"那是一次偶然的相遇。", gram:"accidental 形容词修饰 meeting，名词短语作表语。"},
+      {w:"incident", ph:"/ˈɪnsɪdənt/", pos:"n.", mem:"in-（在……上）+ cid（落）+ -ent → 落在某处发生的事 → 事件", ex:"The police are looking into the incident.", cn:"警方正在调查这起事件。", gram:"集合名词 the police 视为复数；现在进行时。"},
+      {w:"coincidence", ph:"/kəʊˈɪnsɪdəns/", pos:"n.", mem:"co- 共同 + in- + cid 落 + -ence → 几件事一起落在同一点 → 巧合", ex:"What a coincidence to meet you here!", cn:"在这儿遇到你真是太巧了！", gram:"感叹句；to meet you here 不定式作真正主语。"},
+      {w:"occasion", ph:"/əˈkeɪʒn/", pos:"n.", mem:"oc-（朝向）+ cas（落）+ -ion → 落在眼前的时机 → 场合、机会", ex:"We wear formal clothes on such occasions.", cn:"这种场合我们穿正装。", gram:"on such occasions 介词短语作条件状语。"}
+    ],
+    chain:"cid / cas 都是“落”：落到身上是 accident，落在一处是 incident，一起落同点是 coincidence，落到眼前是 occasion。"
   },
   {
-    en:"chief",
-    phonetic:"/tʃiːf/",
-    zh:"n. 首领；长官；酋长 adj. 主要的；首席的",
-    memo:"【词根源头】cap / capit：头，拉丁语 caput 头。\n【演变】拉丁 caput → 古法语 chief；本义头，引申领头的人、首要的。\n【同组串记】\nchief /tʃiːf/ n./adj. 首领，主要的｜例句：He is the chief of the department.\nchiefly /ˈtʃiːfli/ adv. 主要地｜chief + -ly；例句：The area is chiefly farmland.\nchef /ʃef/ n. 主厨｜同源，厨房里的头儿；例句：The chef cooked a wonderful meal.\nachieve /əˈtʃiːv/ v. 实现｜a-到 + chieve（chief 顶端），抵达顶峰；例句：She achieved her goal last year.\nachievement /əˈtʃiːvmənt/ n. 成就｜achieve + -ment；例句：Winning the prize was a great achievement.\ncapital /ˈkæpɪtl/ n. 首都，资本｜capit + -al，头等；例句：Beijing is the capital of China.\ncaptain /ˈkæptɪn/ n. 船长，队长｜cap 头 + -tain 人；例句：The captain led the team to victory.\n一句话串记：cap 就是头。"
+    en:"chief", phonetic:"/tʃiːf/", pos:"n./adj.", zh:"首领；长官；主要的；首席的",
+    origin:"cap / capit（=头，源自拉丁语 caput“头”）。",
+    evolution:"拉丁 caput（头）→ 古法语 chief → 英语 chief。本义“头”，引申“领头的人→首领”，作形容词即“头号的→主要的”。",
+    group:[
+      {w:"chief", ph:"/tʃiːf/", pos:"n./adj.", mem:"cap（头）+ 法语拼写 chief → 领头的 → 首领、主要的", ex:"He is the chief of the department.", cn:"他是这个部门的主管。", gram:"of the department 介词短语作后置定语。"},
+      {w:"chiefly", ph:"/ˈtʃiːfli/", pos:"adv.", mem:"chief + 副词后缀 -ly → 主要地", ex:"The area is chiefly farmland.", cn:"这个地区主要是农田。", gram:"chiefly 副词修饰名词性表语。"},
+      {w:"chef", ph:"/ʃef/", pos:"n.", mem:"和 chief 同源，厨房里的“头儿” → 主厨", ex:"The chef cooked a wonderful meal.", cn:"主厨做了一顿丰盛的饭。", gram:"cooked 过去式；a wonderful meal 宾语。"},
+      {w:"achieve", ph:"/əˈtʃiːv/", pos:"v.", mem:"a-（到）+ chieve（=chief 头、顶）→ 做到顶端 → 达成、实现", ex:"She achieved her goal last year.", cn:"她去年实现了目标。", gram:"achieved 过去式；last year 时间状语。"},
+      {w:"achievement", ph:"/əˈtʃiːvmənt/", pos:"n.", mem:"achieve + 名词后缀 -ment（表结果）→ 做成的事 → 成就", ex:"Winning the prize was a great achievement.", cn:"获奖是一项了不起的成就。", gram:"动名词短语 Winning the prize 作主语。"},
+      {w:"capital", ph:"/ˈkæpɪtl/", pos:"n./adj.", mem:"capit（头）+ -al → 头等的；一国的“头”是首都，本钱是资本", ex:"Beijing is the capital of China.", cn:"北京是中国的首都。", gram:"of China 介词短语限定所属。"},
+      {w:"captain", ph:"/ˈkæptɪn/", pos:"n.", mem:"cap（头）+ -tain（人）→ 领头的人 → 船长、队长", ex:"The captain led the team to victory.", cn:"队长带领队伍取得了胜利。", gram:"led 为 lead 过去式；to victory 结果状语。"}
+    ],
+    chain:"cap 就是“头”：带头的人 chief，厨房的头 chef，做到顶端 achieve，一国的头 capital，船的头 captain。"
   },
   {
-    en:"across",
-    phonetic:"/əˈkrɒs/ /əˈkrɔːs/",
-    zh:"prep./adv. 穿过；横过；在……对面",
-    memo:"【词根源头】cross / crux：十字、交叉，拉丁语 crux 十字架。\n【演变】a-在 + cross 交叉线 → 沿着交叉线横穿、到对面。\n【同组串记】\nacross /əˈkrɒs/ prep./adv. 横穿｜例句：We walked across the bridge.\ncross /krɒs/ v. 穿过 n. 十字 adj. 生气的｜例句：Look both ways before you cross the road.\ncrossing /ˈkrɒsɪŋ/ n. 人行横道｜cross + -ing；例句：Use the crossing to get to the other side.\ncrossroads /ˈkrɒsrəʊdz/ n. 十字路口｜cross + roads；例句：The shop is at the crossroads.\ncross out 短语：划掉｜画叉移除；例句：Cross out the wrong answers.\ncrucial /ˈkruːʃl/ adj. 关键的｜cruc 十字 + -ial，站在十字路口；例句：Sleep is crucial to your health.\n一句话串记：cross 本是十字。"
+    en:"across", phonetic:"/əˈkrɒs/ · /əˈkrɔːs/", pos:"prep./adv.", zh:"穿过；横过；在……对面",
+    origin:"cross / crux（=十字、交叉，源自拉丁语 crux“十字架”）。",
+    evolution:"a-（在）+ cross（十字、交叉线）→ 在交叉线上一路过去 → 横穿、到对面。作介词接地点，作副词单独用。",
+    group:[
+      {w:"across", ph:"/əˈkrɒs/", pos:"prep./adv.", mem:"a- 在 + cross 交叉 → 从一边横过去 → 横穿、对面", ex:"We walked across the bridge.", cn:"我们走过了那座桥。", gram:"across the bridge 介词短语作地点状语。"},
+      {w:"cross", ph:"/krɒs/", pos:"v./n./adj.", mem:"本义画十字 → 交叉；从交叉处过去 → 穿过", ex:"Look both ways before you cross the road.", cn:"过马路前要两边看看。", gram:"before 引导时间状语从句。"},
+      {w:"crossing", ph:"/ˈkrɒsɪŋ/", pos:"n.", mem:"cross + -ing（名词后缀）→ 可以穿过去的地方 → 横道、渡口", ex:"Use the crossing to get to the other side.", cn:"走人行横道到对面去。", gram:"to get to the other side 不定式作目的状语。"},
+      {w:"crossroads", ph:"/ˈkrɒsrəʊdz/", pos:"n.", mem:"cross + roads（复数）→ 多条路交叉处 → 十字路口", ex:"The shop is at the crossroads.", cn:"那家店在十字路口。", gram:"at the crossroads 介词短语作表语；固定用复数。"},
+      {w:"cross out", ph:"/krɒs aʊt/", pos:"短语", mem:"cross（画叉）+ out（出去）→ 画个叉去掉 → 划掉", ex:"Cross out the wrong answers.", cn:"把错误答案划掉。", gram:"祈使句；动词短语 cross out 接宾语。"},
+      {w:"crucial", ph:"/ˈkruːʃl/", pos:"adj.", mem:"cruc（十字）+ -ial → 站在十字路口 → 决定性的、关键的", ex:"Sleep is crucial to your health.", cn:"睡眠对你的健康至关重要。", gram:"to your health 介词短语补充说明对象。"}
+    ],
+    chain:"cross 本是十字：横着过去叫 across，画叉叫 cross out，站在十字路口就是 crucial。"
   },
   {
-    en:"activity",
-    phonetic:"/ækˈtɪvəti/",
-    zh:"n. 活动；活跃；活性",
-    memo:"【词根源头】act / ag：做、行动，拉丁语 agere 驱动、做。\n【演变】act → active（act + -ive）→ activity（active 去 e + -ity），表活跃的状态。\n【同组串记】\nact /ækt/ v. 行动 n. 幕｜例句：You must act now.\naction /ˈækʃn/ n. 行动｜act + -ion；例句：We need action, not words.\nactive /ˈæktɪv/ adj. 积极的｜act + -ive；例句：He is active in class.\nactivity /ækˈtɪvəti/ n. 活动｜active + -ity；例句：Outdoor activities are good for children.\nactor /ˈæktə(r)/ n. 男演员｜act + -or 表人；例句：The actor played a doctor in the film.\nreact /riˈækt/ v. 反应｜re-回 + act；例句：She reacted quickly to the news.\nactually /ˈæktʃuəli/ adv. 实际上｜actual + -ly；例句：Actually, I have never met him.\n一句话串记：act 是做。"
+    en:"activity", phonetic:"/ækˈtɪvəti/", pos:"n.", zh:"活动；活跃；活性",
+    origin:"act / ag（=做、行动，源自拉丁语 agere“驱动、做”）。",
+    evolution:"act → active（act + -ive）→ activity（active 去 e + -ity），表活跃的状态。同根词都离不开“做”。",
+    group:[
+      {w:"act", ph:"/ækt/", pos:"v./n.", mem:"基础词根词，本义“做”；动词即行动，名词即做过的事", ex:"You must act now.", cn:"你必须马上行动。", gram:"must + 动词原形 act；now 时间状语。"},
+      {w:"action", ph:"/ˈækʃn/", pos:"n.", mem:"act + -ion（名词后缀）→ 做的过程或结果 → 行动", ex:"We need action, not words.", cn:"我们需要行动，不是空话。", gram:"not words 为对比并列成分。"},
+      {w:"active", ph:"/ˈæktɪv/", pos:"adj.", mem:"act + -ive（形容词后缀）→ 爱动的、有行动力的 → 积极的", ex:"He is active in class.", cn:"他在课堂上很活跃。", gram:"in class 介词短语作范围状语。"},
+      {w:"activity", ph:"/ækˈtɪvəti/", pos:"n.", mem:"active 去 e + -ity（名词后缀）→ 活跃的状态 → 活动", ex:"Outdoor activities are good for children.", cn:"户外活动对孩子有好处。", gram:"for children 补充说明对象。"},
+      {w:"actor", ph:"/ˈæktə(r)/", pos:"n.", mem:"act（表演）+ -or（表人）→ 表演的人 → 演员", ex:"The actor played a doctor in the film.", cn:"这位演员在电影里演一位医生。", gram:"played 过去式；in the film 范围状语。"},
+      {w:"react", ph:"/riˈækt/", pos:"v.", mem:"re-（回）+ act（做）→ 对着做回来 → 反应", ex:"She reacted quickly to the news.", cn:"她对这个消息反应很快。", gram:"to the news 介词短语作对象状语。"},
+      {w:"actually", ph:"/ˈæktʃuəli/", pos:"adv.", mem:"actual（实际的，act 做出来的）+ -ly → 实际上", ex:"Actually, I have never met him.", cn:"实际上我从没见过他。", gram:"现在完成时；never 置于 have 与过去分词之间。"}
+    ],
+    chain:"act 是“做”：做出来是 action，爱做的是 active，一群人做的是 activity，做回来的是 react。"
   },
   {
-    en:"direct",
-    phonetic:"/dəˈrekt/ /daɪˈrekt/",
-    zh:"adj. 直接的；直率的 v. 指导；导演；指路 adv. 直接地",
-    memo:"【词根源头】rect / reg：直、引导，拉丁语 regere 引导、统治。\n【演变】di-分开、不弯曲 + rect 直 → 不绕弯；动词引申为摆正方向、指导。\n【同组串记】\ndirect /dəˈrekt/ adj./v./adv. 直接的，指导｜例句：We took a direct flight to Beijing.\ndirection /dəˈrekʃn/ n. 方向｜direct + -ion；例句：He walked in the wrong direction.\ndirector /dəˈrektə(r)/ n. 导演，主管｜direct + -or；例句：The director asked us to try again.\ndirectly /dəˈrektli/ adv. 直接地｜direct + -ly；例句：Please contact me directly.\ncorrect /kəˈrekt/ adj. 正确 v. 改正｜cor-加强 + rect 直，掰直；例句：Your answer is correct.\nrectangle /ˈrektæŋɡl/ n. 长方形｜rect 直 + angle 角；例句：The table is a long rectangle.\n一句话串记：rect 就是直。"
+    en:"direct", phonetic:"/dəˈrekt/ · /daɪˈrekt/", pos:"adj./v./adv.", zh:"直接的；直率的；指导；导演；直接地",
+    origin:"rect / reg（=直、引导，源自拉丁语 regere“引导、统治”）。",
+    evolution:"di-（分开、不弯）+ rect（直）→ 把线拉直、不绕弯 → 直接的；动词由“把方向摆直”引申为指导、导演、指路。",
+    group:[
+      {w:"direct", ph:"/dəˈrekt/", pos:"adj./v./adv.", mem:"di- 不弯 + rect 直 → 不绕弯；给人摆方向 → 指导", ex:"We took a direct flight to Beijing.", cn:"我们坐直飞航班去了北京。", gram:"direct 形容词修饰 flight。"},
+      {w:"direction", ph:"/dəˈrekʃn/", pos:"n.", mem:"direct（指引）+ -ion（名词后缀）→ 指引出来的那一方 → 方向", ex:"He walked in the wrong direction.", cn:"他走错了方向。", gram:"wrong 形容词修饰 direction。"},
+      {w:"director", ph:"/dəˈrektə(r)/", pos:"n.", mem:"direct（指导）+ -or（表人）→ 负责指导的人 → 导演、主管", ex:"The director asked us to try again.", cn:"导演让我们再试一次。", gram:"to try again 不定式作宾语补足语。"},
+      {w:"directly", ph:"/dəˈrektli/", pos:"adv.", mem:"direct + -ly（副词后缀）→ 直接地", ex:"Please contact me directly.", cn:"请直接联系我。", gram:"祈使句；directly 方式副词。"},
+      {w:"correct", ph:"/kəˈrekt/", pos:"adj./v.", mem:"cor-（加强）+ rect（直）→ 把弯的彻底弄直 → 正确的；改正", ex:"Your answer is correct.", cn:"你的答案是正确的。", gram:"correct 形容词作表语。"},
+      {w:"rectangle", ph:"/ˈrektæŋɡl/", pos:"n.", mem:"rect（直）+ angle（角）→ 四角都是直角的图形 → 长方形", ex:"The table is a long rectangle.", cn:"这张桌子是个长条形。", gram:"long 形容词修饰 rectangle。"}
+    ],
+    chain:"rect 就是“直”：不绕弯是 direct，弄直了是 correct，四个直角是 rectangle，指直方向是 direction。"
   },
   {
-    en:"address",
-    phonetic:"/əˈdres/ /ˈædres/",
-    zh:"n. 地址；演讲 v. 写地址；处理，应对；向……讲话",
-    memo:"【词根源头】dress / direct：使直、摆正、排列，拉丁语 directus，古法语 dresser 整理。\n【演变】ad-朝向 + dress 摆正对准：对准信封=地址；对准听众=演讲；对准问题=处理。\n【同组串记】\naddress /əˈdres/ n./v. 地址、处理｜例句：We must address this problem at once.\naddressee /ˌædreˈsiː/ n. 收件人｜address + -ee 被动作对象；例句：The addressee is not at home.\ndress /dres/ n. 连衣裙 v. 穿衣｜同源，整理仪容；例句：She wore a red dress to the party.\ndress up 短语：打扮｜例句：The children dressed up as animals.\ndressing /ˈdresɪŋ/ n. 酱汁、敷料｜dress + -ing；例句：She made a salad dressing with olive oil.\nredress /rɪˈdres/ v./n. 纠正、赔偿｜re-重新 + dress 摆正；例句：The company promised to redress the damage.\n一句话串记：dress 本是摆正、对准。"
+    en:"address", phonetic:"/əˈdres/ · /ˈædres/", pos:"n./v.", zh:"地址；演讲；写地址；处理，应对；向……讲话",
+    origin:"dress / direct（=使直、摆正、排列，源自拉丁语 directus，经古法语 dresser“整理、准备”）。",
+    evolution:"ad-（朝向）+ dress（摆正、对准）：对准信封→写地址；对准听众→演讲；把问题摆正对准→处理、应对。",
+    group:[
+      {w:"address", ph:"/əˈdres/", pos:"n./v.", mem:"ad- 朝向 + dress 摆正对准；对信封是地址，对听众是演讲，对问题是处理", ex:"We must address this problem at once.", cn:"我们必须立刻处理这个问题。", gram:"must + 动词原形 address；at once 时间状语。"},
+      {w:"addressee", ph:"/ˌædreˈsiː/", pos:"n.", mem:"address + -ee（被……的人）→ 被写上地址的人 → 收件人", ex:"The addressee is not at home.", cn:"收件人不在家。", gram:"not 置于 be 动词后；at home 介词短语作表语。"},
+      {w:"dress", ph:"/dres/", pos:"n./v.", mem:"同源，本义“整理、摆正” → 整理仪容 → 穿衣、服装", ex:"She wore a red dress to the party.", cn:"她穿了一条红裙子去派对。", gram:"wore 为 wear 过去式。"},
+      {w:"dress up", ph:"/dres ʌp/", pos:"短语", mem:"dress + up（完备）→ 穿到最好 → 盛装打扮", ex:"The children dressed up as animals.", cn:"孩子们装扮成动物。", gram:"as animals 介词短语作方式状语。"},
+      {w:"dressing", ph:"/ˈdresɪŋ/", pos:"n.", mem:"dress（整理、处理）+ -ing → 食物上是调味汁，伤口上是敷料", ex:"She made a salad dressing with olive oil.", cn:"她用橄榄油做了沙拉酱。", gram:"with olive oil 方式状语。"},
+      {w:"redress", ph:"/rɪˈdres/", pos:"v./n.", mem:"re-（重新）+ dress（摆正）→ 重新摆正 → 纠正、补偿", ex:"The company promised to redress the damage.", cn:"公司承诺赔偿损失。", gram:"不定式短语 to redress the damage 作宾语。"}
+    ],
+    chain:"dress 本是“摆正、对准”：对准信封是 address 地址，对准听众是演讲，对准问题是处理，被对准的人是 addressee。"
   },
   {
-    en:"advantage",
-    phonetic:"/ədˈvɑːntɪdʒ/ /ədˈvæntɪdʒ/",
-    zh:"n. 优势；优点；有利条件",
-    memo:"【词根源头】avant / ante：在前，拉丁语 ante 在之前。\n【演变】古法语 avant（在前）+ -age，处在别人前面 → 优势。\n【同组串记】\nadvantage /ədˈvɑːntɪdʒ/ n. 优势｜例句：Speaking English is a big advantage in this job.\ndisadvantage /ˌdɪsədˈvɑːntɪdʒ/ n. 劣势｜dis-否定；例句：The main disadvantage is the high cost.\nadvantageous /ˌædvənˈteɪdʒəs/ adj. 有利的｜advantage + -ous；例句：This is an advantageous position for us.\ntake advantage of 短语：利用｜例句：We should take advantage of the good weather.\nadvance /ədˈvɑːns/ v./n. 前进｜ad-向前 + vance 前；例句：The army advanced towards the city.\nadvanced /ədˈvɑːnst/ adj. 先进的｜advance + -ed；例句：He teaches an advanced English class.\n一句话串记：vant/ante 都是前。"
+    en:"advantage", phonetic:"/ədˈvɑːntɪdʒ/ · /ədˈvæntɪdʒ/", pos:"n.", zh:"优势；优点；有利条件",
+    origin:"avant / ante（=在前、在前面，拉丁语 ante“之前”）。",
+    evolution:"古法语 avant（在前）→ advantage，本义“处在别人前面的位置” → 优势。同源 advance 是向前推进，advanced 是走在前面的→先进的。",
+    group:[
+      {w:"advantage", ph:"/ədˈvɑːntɪdʒ/", pos:"n.", mem:"a- 在 + vant（前）+ -age（名词后缀）→ 处在前面 → 优势", ex:"Speaking English is a big advantage in this job.", cn:"会英语在这份工作里是很大的优势。", gram:"动名词短语 Speaking English 作主语。"},
+      {w:"disadvantage", ph:"/ˌdɪsədˈvɑːntɪdʒ/", pos:"n.", mem:"dis-（否定、相反）+ advantage → 反过来 → 劣势、缺点", ex:"The main disadvantage is the high cost.", cn:"主要缺点是成本太高。", gram:"high 形容词修饰 cost。"},
+      {w:"advantageous", ph:"/ˌædvənˈteɪdʒəs/", pos:"adj.", mem:"advantage + -ous（形容词后缀）→ 有优势的 → 有利的", ex:"This is an advantageous position for us.", cn:"这对我们是有利的位置。", gram:"for us 补充说明对象。"},
+      {w:"take advantage of", ph:"/teɪk ədˈvɑːntɪdʒ əv/", pos:"短语", mem:"把对方的优势拿来用 → 利用；用于人时带贬义 → 占便宜", ex:"We should take advantage of the good weather.", cn:"我们该趁着好天气。", gram:"should 表建议；固定搭配整体作谓语。"},
+      {w:"advance", ph:"/ədˈvɑːns/", pos:"v./n.", mem:"ad-（向前）+ vance（=vant 前）→ 往前推 → 前进、推进", ex:"The army advanced towards the city.", cn:"部队朝城市推进。", gram:"towards the city 方向状语。"},
+      {w:"advanced", ph:"/ədˈvɑːnst/", pos:"adj.", mem:"advance + -ed（形容词后缀）→ 已经走到前面的 → 先进的", ex:"He teaches an advanced English class.", cn:"他教一个高级英语班。", gram:"advanced 形容词修饰 class。"}
+    ],
+    chain:"vant / ante 都是“前”：站到前面是 advantage，反过来是 disadvantage，往前走是 advance，走在前头是 advanced。"
   }
 ];
 
+/* ============ 构建练习池：主词 + 派生词 ============ */
+const pool = [];
+wordList.forEach((main, gi) => {
+  pool.push({kind:"main", groupIndex:gi, en:main.en, phonetic:main.phonetic, pos:main.pos, zh:main.zh, mem:main.origin, ex:"", cn:"", gram:"", mainWord:main.en});
+  main.group.forEach((g, i) => {
+    pool.push({kind:"derive", groupIndex:gi, deriveIndex:i, en:g.w, phonetic:g.ph, pos:g.pos, zh:g.mem, mem:g.mem, ex:g.ex, cn:g.cn, gram:g.gram, mainWord:main.en});
+  });
+});
 
+/* ============ 状态 ============ */
 let idx = 0;
 let right = 0, wrong = 0;
-let errorList = [];
-let isLearnMode = true;
+let errSet = new Set();
+let isLearn = true;
+let range = "all";
+let filtered = pool.slice();
+let checkedThis = false;
 
-const learnView = document.getElementById("learnView");
-const writeView = document.getElementById("writeView");
-const enShow = document.getElementById("enShow");
-const phonShow = document.getElementById("phonShow");
-const hintBox = document.getElementById("hintBox");
-const showHintBtn = document.getElementById("showHintBtn");
-const zhPrompt = document.getElementById("zhPrompt");
-const ansInput = document.getElementById("ans");
-const msgBox = document.getElementById("msg");
-const statBox = document.getElementById("stat");
-const learnBtn = document.getElementById("learnMode");
-const writeBtn = document.getElementById("writeMode");
+const $ = id => document.getElementById(id);
+const learnView = $("learnView"), quizView = $("quizView");
+const wordEn = $("wordEn"), wordPhon = $("wordPhon"), wordPos = $("wordPos"), wordZh = $("wordZh");
+const memoBox = $("memoBox"), revealBtn = $("revealBtn");
+const quizTag = $("quizTag"), quizZh = $("quizZh"), quizMem = $("quizMem"), answerInput = $("answerInput"), msgBox = $("msgBox");
+const mainBtn = $("mainBtn"), prevBtn = $("prevBtn"), skipBtn = $("skipBtn");
+const tabLearn = $("tabLearn"), tabQuiz = $("tabQuiz"), rangeBar = $("rangeBar");
+const doneView = $("doneView"), doneStat = $("doneStat");
 
-function renderWord(){
-  const w = wordList[idx];
-  msgBox.innerText = "";
-  if(isLearnMode){
-    learnView.style.display = "block";
-    writeView.style.display = "none";
-    enShow.innerText = w.en;
-    phonShow.innerText = w.phonetic;
-    hintBox.style.display = "none";
-    showHintBtn.style.display = "block";
+function applyRange(){
+  if(range === "main") filtered = pool.filter(p => p.kind === "main");
+  else if(range === "derive") filtered = pool.filter(p => p.kind === "derive");
+  else filtered = pool.slice();
+  idx = 0;
+}
+
+function current(){ return filtered[idx]; }
+
+function render(){
+  const w = current();
+  if(!w){ finish(); return; }
+  checkedThis = false;
+  msgBox.textContent = ""; msgBox.className = "msg";
+  answerInput.value = "";
+  memoBox.classList.remove("open"); revealBtn.style.display = "block";
+
+  if(isLearn){
+    const main = wordList[w.groupIndex];
+    wordEn.textContent = main.en;
+    wordPhon.textContent = main.phonetic;
+    wordPos.textContent = main.pos;
+    wordZh.textContent = main.zh;
+
+    memoBox.innerHTML = `
+      <div class="block b-origin">
+        <span class="label">🌱 词根源头</span>
+        <p>${main.origin}</p>
+      </div>
+      <div class="block b-evol">
+        <span class="label">🔄 音变演变</span>
+        <p>${main.evolution}</p>
+      </div>
+      <div class="group-title">🔗 同组串记（派生词均可点进去练）</div>
+      ${main.group.map((g,i)=>`
+        <div class="derive">
+          <div class="derive-head">
+            <span class="derive-w">${g.w}</span>
+            <span class="derive-ph">${g.ph}</span>
+            <span class="derive-pos">${g.pos}</span>
+          </div>
+          <div class="derive-mem">${g.mem}</div>
+          <div class="derive-ex">${g.ex} <span class="cn">${g.cn}</span></div>
+          <div class="derive-gram">📝 ${g.gram}</div>
+          <div class="derive-actions">
+            <button class="practice-link" data-gi="${w.groupIndex}" data-di="${i}">✍️ 默写这个词</button>
+          </div>
+        </div>`).join("")}
+      <div class="block b-chain">
+        <span class="label">💡 串记一句话</span>
+        <p>${main.chain}</p>
+      </div>`;
+
+    memoBox.querySelectorAll(".practice-link").forEach(btn=>{
+      btn.onclick = () => practiceDerive(+btn.dataset.gi, +btn.dataset.di);
+    });
   }else{
-    learnView.style.display = "none";
-    writeView.style.display = "block";
-    zhPrompt.innerText = w.zh + "｜" + w.memo;
-    ansInput.value = "";
+    quizTag.textContent = w.kind === "main" ? `主词 · ${w.mainWord}` : `派生词 · 词根 ${w.mainWord}`;
+    quizZh.textContent = w.zh;
+    quizMem.textContent = w.mem === w.zh ? "" : w.mem;
   }
-  updateStat();
+
+  $("countLabel").textContent = `${idx+1} / ${filtered.length}`;
+  $("progBar").style.width = ((idx+1)/filtered.length*100) + "%";
+  updateStats();
 }
 
-function updateStat(){
-  statBox.innerText = `✅对：${right}  ❌错：${wrong}  进度：${idx+1}/${wordList.length}｜错题：${errorList.length}`;
+function updateStats(){
+  $("statRight").textContent = right;
+  $("statWrong").textContent = wrong;
+  $("statErr").textContent = errSet.size;
 }
 
-showHintBtn.onclick = ()=>{
-  const w = wordList[idx];
-  hintBox.innerHTML = `<div>${w.zh}</div><div class="memo-text">${w.memo}</div>`;
-  hintBox.style.display = "block";
-  showHintBtn.style.display = "none";
-};
+function switchMode(learn){
+  isLearn = learn;
+  tabLearn.classList.toggle("active", learn);
+  tabQuiz.classList.toggle("active", !learn);
+  rangeBar.style.display = learn ? "none" : "flex";
+  learnView.style.display = learn ? "block" : "none";
+  quizView.classList.toggle("active", !learn);
+  mainBtn.textContent = learn ? "下一题" : "提交";
+  if(!learn) setTimeout(()=>answerInput.focus(), 100);
+}
 
-function checkAnswer(){
-  const w = wordList[idx];
-  const val = ansInput.value.trim();
-  if(val === w.en){
-    msgBox.innerText = "✅ 正确";
-    msgBox.className = "correct";
-    right++;
-    setTimeout(nextWord, 800);
+function practiceDerive(gi, di){
+  const target = pool.find(p => p.groupIndex === gi && p.deriveIndex === di);
+  if(!target) return;
+  range = "all";
+  document.querySelectorAll(".range button").forEach(b=>b.classList.toggle("active", b.dataset.range==="all"));
+  applyRange();
+  idx = filtered.indexOf(target);
+  switchMode(false);
+  render();
+}
+
+function next(){
+  if(idx + 1 >= filtered.length){ finish(); return; }
+  idx++; render();
+}
+function prev(){
+  if(idx === 0) return;
+  idx--; render();
+}
+
+function finish(){
+  learnView.style.display = "none";
+  quizView.classList.remove("active");
+  document.querySelector(".card").style.display = "none";
+  $("top").style.display = "none";
+  document.querySelector(".tabs").style.display = "none";
+  rangeBar.style.display = "none";
+  document.querySelector(".progress").style.display = "none";
+  doneView.style.display = "block";
+  doneStat.textContent = `对 ${right} 题 · 错 ${wrong} 题 · 错题 ${errSet.size} 个`;
+}
+
+revealBtn.onclick = () => { memoBox.classList.add("open"); revealBtn.style.display = "none"; };
+
+mainBtn.onclick = () => {
+  if(isLearn){ next(); return; }
+  const w = current();
+  const val = answerInput.value.trim().toLowerCase();
+  if(!val || checkedThis) return;
+  if(val === w.en.toLowerCase()){
+    msgBox.textContent = "✅ 正确"; msgBox.className = "msg ok";
+    right++; checkedThis = true; updateStats();
+    setTimeout(next, 700);
   }else{
-    msgBox.innerText = `❌ 错误，正确：${w.en}`;
-    msgBox.className = "wrong";
-    if(!errorList.includes(w.en)) errorList.push(w);
-    wrong++;
+    msgBox.textContent = `❌ 正确答案：${w.en}`; msgBox.className = "msg bad";
+    wrong++; errSet.add(w.en); checkedThis = true; updateStats();
   }
-  updateStat();
-}
-
-function nextWord(){
-  idx++;
-  if(idx >= wordList.length){
-    msgBox.innerText = "🎉 全部单词完成！";
-    return;
-  }
-  renderWord();
-}
-
-document.getElementById("submitBtn").onclick = ()=>{
-  if(isLearnMode) nextWord();
-  else checkAnswer();
-};
-document.getElementById("skipBtn").onclick = nextWord;
-document.getElementById("knowBtn").onclick = nextWord;
-
-ansInput.onkeydown = e=>{
-  if(e.key === "Enter") checkAnswer();
 };
 
-learnBtn.onclick = ()=>{
-  isLearnMode = true;
-  learnBtn.classList.add("active");
-  writeBtn.classList.remove("active");
-  renderWord();
-};
-writeBtn.onclick = ()=>{
-  isLearnMode = false;
-  writeBtn.classList.add("active");
-  learnBtn.classList.remove("active");
-  renderWord();
+skipBtn.onclick = next;
+prevBtn.onclick = prev;
+answerInput.onkeydown = e => { if(e.key === "Enter") mainBtn.click(); };
+tabLearn.onclick = () => switchMode(true);
+tabQuiz.onclick = () => switchMode(false);
+
+document.querySelectorAll(".range button").forEach(b=>{
+  b.onclick = () => {
+    range = b.dataset.range;
+    document.querySelectorAll(".range button").forEach(x=>x.classList.toggle("active", x===b));
+    applyRange(); render();
+  };
+});
+
+$("restartBtn").onclick = () => {
+  idx = 0; right = 0; wrong = 0; errSet.clear();
+  doneView.style.display = "none";
+  document.querySelector(".card").style.display = "block";
+  $("top").style.display = "flex";
+  document.querySelector(".tabs").style.display = "flex";
+  document.querySelector(".progress").style.display = "block";
+  switchMode(true);
+  render();
 };
 
-renderWord();
+applyRange();
+render();
 </script>
 </body>
 </html>
